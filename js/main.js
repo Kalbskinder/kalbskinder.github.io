@@ -35,8 +35,10 @@ function syncWidgetTheme(theme) {
         return;
     }
 
-    const url = new URL(lastfmFrame.src);
-    if (url.searchParams.get("theme") === theme) {
+    // The iframe ships without a src: the first call gives it one with the theme
+    // already resolved, so it never loads as "auto" (which renders light here).
+    const url = new URL(lastfmFrame.getAttribute("src") || lastfmFrame.dataset.src);
+    if (lastfmFrame.getAttribute("src") && url.searchParams.get("theme") === theme) {
         return;
     }
 
@@ -78,11 +80,45 @@ function renderAge() {
     });
 }
 
+/* ----------------------------------------------------------- section rail */
+
+function initSectionRail() {
+    const links = [...document.querySelectorAll(".nav a[href^='#']")];
+    const sections = links
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+    if (!("IntersectionObserver" in window) || sections.length === 0) {
+        return;
+    }
+
+    const mark = (id) => {
+        links.forEach((link) => {
+            if (link.getAttribute("href") === `#${id}`) {
+                link.setAttribute("aria-current", "true");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    // A section counts as current while it crosses the middle band of the viewport.
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                mark(entry.target.id);
+            }
+        });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+
+    sections.forEach((section) => observer.observe(section));
+}
+
 /* ----------------------------------------------------------- skin viewer */
 
 function skinViewerSize() {
     const available = skinCanvas.parentElement.clientWidth;
-    return Math.round(Math.min(300, Math.max(200, available)));
+    return Math.round(Math.min(400, Math.max(200, available)));
 }
 
 function initSkinViewer() {
@@ -261,5 +297,6 @@ initTheme();
 renderAge();
 updateTime();
 setInterval(updateTime, 30_000);
+initSectionRail();
 initSkinViewer();
 renderProjects();

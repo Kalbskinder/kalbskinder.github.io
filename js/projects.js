@@ -12,9 +12,6 @@ const PROJECTS = [
             openInNewTab: true
         },
         tags: ["Java", "TypeScript", "Minecraft", "Minestom"],
-        stats: [
-            { icon: "bi bi-people", value: "5" },
-        ]
     },
     {
         title: "PluginWizard",
